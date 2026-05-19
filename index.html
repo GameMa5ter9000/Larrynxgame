@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VoiceDoc — Phonatory Apparatus</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0d1117;
+  --bg2: #161b22;
+  --bg3: #21262d;
+  --border: rgba(255,255,255,0.08);
+  --border2: rgba(255,255,255,0.15);
+  --text: #e6edf3;
+  --text2: #8b949e;
+  --text3: #6e7681;
+  --accent: #39d353;
+  --accent2: #58a6ff;
+  --danger: #f85149;
+  --warning: #e3b341;
+  --purple: #bc8cff;
+  --teal: #39c5cf;
+  --gold: #ffd700;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 15px;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+h1,h2,h3,h4 { font-family: 'Syne', sans-serif; }
+
+/* STARS BACKGROUND */
+.stars {
+  position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background: radial-gradient(ellipse at 20% 50%, rgba(57,211,83,0.03) 0%, transparent 60%),
+              radial-gradient(ellipse at 80% 20%, rgba(88,166,255,0.03) 0%, transparent 60%);
+}
+
+.container { position: relative; z-index: 1; max-width: 960px; margin: 0 auto; padding: 2rem 1.5rem; }
+
+/* HEADER */
+.header { text-align: center; margin-bottom: 2.5rem; }
+.logo { font-family: 'Syne', sans-serif; font-size: 2.8rem; font-weight: 800; letter-spacing: -1px; }
+.logo span { color: var(--accent); }
+.subtitle { color: var(--text2); font-size: 0.9rem; margin-top: 0.25rem; letter-spacing: 0.05em; text-transform: uppercase; }
+
+/* INFO PANELS */
+.info-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 2rem; }
+.tab-btn {
+  background: var(--bg2); border: 1px solid var(--border); border-radius: 12px;
+  padding: 1.25rem 1rem; cursor: pointer; text-align: center; transition: all 0.2s;
+  font-family: 'DM Sans', sans-serif;
+}
+.tab-btn:hover { border-color: var(--border2); background: var(--bg3); }
+.tab-btn.active { border-color: var(--accent); background: rgba(57,211,83,0.06); }
+.tab-btn .tab-icon { font-size: 1.8rem; margin-bottom: 0.5rem; display: block; }
+.tab-btn .tab-label { font-size: 0.8rem; font-weight: 500; color: var(--text2); text-transform: uppercase; letter-spacing: 0.06em; }
+.tab-btn .tab-title { font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 700; margin-top: 0.2rem; }
+
+.info-panel {
+  background: var(--bg2); border: 1px solid var(--border); border-radius: 12px;
+  padding: 1.5rem; margin-bottom: 2rem; display: none;
+}
+.info-panel.visible { display: block; }
+.info-panel h3 { font-size: 1.1rem; margin-bottom: 1rem; color: var(--accent); }
+.info-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0.75rem; }
+.info-card {
+  background: var(--bg3); border: 1px solid var(--border); border-radius: 8px; padding: 1rem;
+}
+.info-card h4 { font-size: 0.9rem; font-family: 'Syne', sans-serif; margin-bottom: 0.4rem; }
+.info-card p { font-size: 0.82rem; color: var(--text2); line-height: 1.5; }
+.tag { display: inline-block; padding: 2px 8px; border-radius: 20px; font-size: 0.7rem; font-weight: 500; margin-bottom: 0.4rem; }
+.tag.disease { background: rgba(248,81,73,0.15); color: #f85149; }
+.tag.care { background: rgba(57,211,83,0.15); color: var(--accent); }
+.tag.treat { background: rgba(88,166,255,0.15); color: var(--accent2); }
+
+/* GAME SETUP */
+.setup-box {
+  background: var(--bg2); border: 1px solid var(--border); border-radius: 16px;
+  padding: 2rem; margin-bottom: 2rem;
+}
+.setup-box h3 { font-size: 1rem; color: var(--text2); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 1.25rem; }
+
+.time-options { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+.time-opt {
+  flex: 1; min-width: 80px; text-align: center; background: var(--bg3);
+  border: 1px solid var(--border); border-radius: 10px; padding: 0.75rem 0.5rem;
+  cursor: pointer; transition: all 0.15s; font-family: 'DM Sans', sans-serif;
+}
+.time-opt:hover { border-color: var(--border2); }
+.time-opt.selected { border-color: var(--accent); background: rgba(57,211,83,0.08); }
+.time-opt .mins { font-family: 'Syne', sans-serif; font-size: 1.5rem; font-weight: 700; color: var(--accent); }
+.time-opt .min-label { font-size: 0.7rem; color: var(--text2); margin-top: 0.1rem; }
+.time-opt .pts-label { font-size: 0.65rem; color: var(--text3); margin-top: 0.25rem; }
+
+.name-row { display: flex; gap: 0.75rem; align-items: center; margin-bottom: 1.25rem; }
+.name-row label { color: var(--text2); font-size: 0.85rem; white-space: nowrap; }
+.name-row input {
+  flex: 1; background: var(--bg3); border: 1px solid var(--border); border-radius: 8px;
+  color: var(--text); padding: 0.6rem 1rem; font-family: 'DM Sans', sans-serif; font-size: 0.9rem;
+  transition: border-color 0.15s;
+}
+.name-row input:focus { outline: none; border-color: var(--border2); }
+
+.best-score { font-size: 0.8rem; color: var(--text3); text-align: right; margin-top: -0.5rem; margin-bottom: 1rem; }
+.best-score span { color: var(--gold); font-weight: 500; }
+
+.start-btn {
+  width: 100%; background: var(--accent); color: #0d1117; border: none; border-radius: 10px;
+  padding: 1rem; font-family: 'Syne', sans-serif; font-size: 1.1rem; font-weight: 700;
+  cursor: pointer; transition: all 0.15s; letter-spacing: 0.02em;
+}
+.start-btn:hover { background: #5cde6e; transform: translateY(-1px); }
+.start-btn:active { transform: translateY(0); }
+
+/* GAME SCREEN */
+#gameScreen { display: none; }
+
+.game-hud {
+  display: flex; align-items: center; gap: 1rem; margin-bottom: 1.25rem; flex-wrap: wrap;
+}
+.hud-player { font-family: 'Syne', sans-serif; font-size: 0.9rem; color: var(--text2); flex: 1; }
+.hud-player strong { color: var(--text); }
+.hud-score { font-family: 'Syne', sans-serif; font-size: 1.4rem; font-weight: 700; color: var(--accent); }
+.hud-score span { font-size: 0.75rem; color: var(--text2); font-weight: 400; }
+
+/* LIFE BAR */
+.lifebar-wrap { margin-bottom: 1.25rem; }
+.lifebar-labels { display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--text2); margin-bottom: 0.35rem; }
+.lifebar-track { background: var(--bg3); border-radius: 99px; height: 10px; overflow: hidden; border: 1px solid var(--border); }
+.lifebar-fill {
+  height: 100%; border-radius: 99px; transition: width 0.4s ease, background 0.4s ease;
+  background: var(--accent);
+}
+
+/* PROMPT BOX */
+.prompt-box {
+  background: var(--bg2); border: 1px solid var(--border); border-radius: 12px;
+  padding: 1.25rem 1.5rem; margin-bottom: 1.25rem; text-align: center;
+}
+.prompt-label { font-size: 0.7rem; color: var(--text3); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.5rem; }
+.prompt-text { font-family: 'Syne', sans-serif; font-size: 1.1rem; font-weight: 600; line-height: 1.4; }
+.prompt-sub { font-size: 0.82rem; color: var(--text2); margin-top: 0.4rem; }
+
+/* SLOTS (disease targets) */
+.slots-area { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 0.75rem; margin-bottom: 1.25rem; }
+.slot {
+  background: var(--bg2); border: 2px dashed var(--border2); border-radius: 10px;
+  padding: 1rem 0.75rem; text-align: center; min-height: 80px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  transition: all 0.2s; position: relative;
+  cursor: default;
+}
+.slot.drag-over { border-color: var(--accent); background: rgba(57,211,83,0.07); }
+.slot.correct { border-style: solid; border-color: var(--accent); background: rgba(57,211,83,0.1); }
+.slot.wrong-flash { border-color: var(--danger); background: rgba(248,81,73,0.1); animation: wrongFlash 0.5s ease; }
+.slot-disease { font-size: 0.78rem; color: var(--text2); margin-bottom: 0.3rem; }
+.slot-name { font-family: 'Syne', sans-serif; font-size: 0.9rem; font-weight: 600; }
+.slot-check { position: absolute; top: 6px; right: 8px; color: var(--accent); font-size: 1rem; }
+.slot-emoji { font-size: 1.5rem; margin-bottom: 0.25rem; }
+
+@keyframes wrongFlash {
+  0%,100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+
+/* CARDS */
+.cards-area { margin-top: 0.5rem; }
+.cards-label { font-size: 0.72rem; color: var(--text3); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.75rem; }
+.cards-grid { display: flex; flex-wrap: wrap; gap: 0.6rem; min-height: 50px; }
+.card {
+  background: var(--bg3); border: 1px solid var(--border2); border-radius: 8px;
+  padding: 0.6rem 1rem; cursor: grab; font-size: 0.82rem; font-weight: 500;
+  transition: all 0.15s; user-select: none; position: relative;
+}
+.card:hover { border-color: var(--accent2); background: rgba(88,166,255,0.08); transform: translateY(-2px); }
+.card:active { cursor: grabbing; transform: scale(0.97); }
+.card.dragging { opacity: 0.4; transform: scale(0.95); }
+.card.return-flash { animation: returnCard 0.3s ease; }
+@keyframes returnCard {
+  0% { background: rgba(248,81,73,0.3); }
+  100% { background: var(--bg3); }
+}
+
+/* FEEDBACK TOAST */
+.toast {
+  position: fixed; top: 1.5rem; right: 1.5rem; z-index: 1000;
+  background: var(--bg2); border: 1px solid var(--border2); border-radius: 10px;
+  padding: 0.75rem 1.25rem; font-size: 0.85rem; font-weight: 500;
+  transform: translateX(120%); transition: transform 0.3s ease;
+  max-width: 300px;
+}
+.toast.show { transform: translateX(0); }
+.toast.success { border-color: var(--accent); color: var(--accent); }
+.toast.error { border-color: var(--danger); color: var(--danger); }
+.toast.warn { border-color: var(--warning); color: var(--warning); }
+
+/* RESULTS SCREEN */
+#resultsScreen { display: none; }
+.results-card {
+  background: var(--bg2); border: 1px solid var(--border); border-radius: 16px;
+  padding: 2.5rem; text-align: center;
+}
+.results-emoji { font-size: 4rem; margin-bottom: 1rem; }
+.results-title { font-size: 2rem; font-weight: 800; margin-bottom: 0.5rem; }
+.results-rank { font-size: 1rem; color: var(--text2); margin-bottom: 1.5rem; padding: 0.75rem 1.25rem; background: var(--bg3); border-radius: 8px; display: inline-block; }
+.score-display { font-size: 4rem; font-weight: 800; font-family: 'Syne', sans-serif; color: var(--accent); margin: 1rem 0; }
+.score-sub { color: var(--text2); font-size: 0.85rem; }
+.results-breakdown { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin: 1.5rem 0; text-align: left; }
+.breakdown-item { background: var(--bg3); border-radius: 8px; padding: 0.75rem 1rem; }
+.breakdown-item .bi-label { font-size: 0.72rem; color: var(--text2); text-transform: uppercase; letter-spacing: 0.07em; }
+.breakdown-item .bi-val { font-family: 'Syne', sans-serif; font-size: 1.3rem; font-weight: 700; margin-top: 0.15rem; }
+.results-name-row { margin: 1.25rem 0; }
+.results-name-row input {
+  background: var(--bg3); border: 1px solid var(--border2); border-radius: 8px;
+  color: var(--text); padding: 0.65rem 1rem; font-family: 'DM Sans', sans-serif;
+  font-size: 0.9rem; width: 100%; max-width: 300px; text-align: center;
+  transition: border-color 0.15s;
+}
+.results-name-row input:focus { outline: none; border-color: var(--accent); }
+.save-btn {
+  background: var(--bg3); border: 1px solid var(--border2); border-radius: 8px;
+  color: var(--text); padding: 0.6rem 1.25rem; font-family: 'DM Sans', sans-serif;
+  font-size: 0.85rem; cursor: pointer; margin-left: 0.5rem; transition: all 0.15s;
+}
+.save-btn:hover { border-color: var(--accent); color: var(--accent); }
+.saved-msg { font-size: 0.78rem; color: var(--accent); margin-top: 0.4rem; }
+.play-again-btn {
+  background: var(--accent); color: #0d1117; border: none; border-radius: 10px;
+  padding: 0.9rem 2.5rem; font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 700;
+  cursor: pointer; transition: all 0.15s; margin-top: 0.75rem;
+}
+.play-again-btn:hover { background: #5cde6e; }
+
+.leaderboard { margin-top: 1.5rem; background: var(--bg3); border-radius: 10px; padding: 1rem; text-align: left; }
+.leaderboard h4 { font-size: 0.8rem; color: var(--text2); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.75rem; }
+.lb-row { display: flex; align-items: center; gap: 0.75rem; padding: 0.4rem 0; border-bottom: 1px solid var(--border); font-size: 0.85rem; }
+.lb-row:last-child { border-bottom: none; }
+.lb-pos { font-family: 'Syne', sans-serif; font-weight: 700; color: var(--text3); width: 20px; }
+.lb-name { flex: 1; }
+.lb-pts { font-weight: 500; color: var(--accent); }
+
+/* PROGRESS bar while matching */
+.progress-info { display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--text2); margin-bottom: 0.5rem; }
+</style>
+</head>
+<body>
+<div class="stars"></div>
+
+<div class="container">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="logo">Voice<span>Doc</span> 🎙️</div>
+    <div class="subtitle">Diseases of the Phonatory Apparatus — Phonology Warm-up</div>
+  </div>
+
+  <!-- SETUP SCREEN -->
+  <div id="setupScreen">
+
+    <!-- INFO TABS -->
+    <div class="info-tabs">
+      <button class="tab-btn" onclick="toggleTab('diseases')" id="tab-diseases">
+        <span class="tab-icon">🦠</span>
+        <div class="tab-label">Explore</div>
+        <div class="tab-title">Diseases</div>
+      </button>
+      <button class="tab-btn" onclick="toggleTab('care')" id="tab-care">
+        <span class="tab-icon">🛡️</span>
+        <div class="tab-label">Explore</div>
+        <div class="tab-title">Preventive Care</div>
+      </button>
+      <button class="tab-btn" onclick="toggleTab('treat')" id="tab-treat">
+        <span class="tab-icon">💊</span>
+        <div class="tab-label">Explore</div>
+        <div class="tab-title">Treatments</div>
+      </button>
+    </div>
+
+    <div class="info-panel" id="panel-diseases">
+      <h3>🦠 Diseases of the Phonatory Apparatus</h3>
+      <div class="info-grid" id="diseases-list"></div>
+    </div>
+    <div class="info-panel" id="panel-care">
+      <h3>🛡️ Preventive Care</h3>
+      <div class="info-grid" id="care-list"></div>
+    </div>
+    <div class="info-panel" id="panel-treat">
+      <h3>💊 Treatments</h3>
+      <div class="info-grid" id="treat-list"></div>
+    </div>
+
+    <!-- GAME SETUP -->
+    <div class="setup-box">
+      <h3>⚙️ Game Setup</h3>
+
+      <div class="name-row">
+        <label for="playerName">Player name:</label>
+        <input type="text" id="playerName" placeholder="Your name here..." maxlength="24">
+      </div>
+      <div class="best-score" id="bestScoreLabel"></div>
+
+      <div style="font-size:0.8rem;color:var(--text2);margin-bottom:0.6rem;">⏱ Round duration:</div>
+      <div class="time-options" id="timeOptions"></div>
+
+      <button class="start-btn" onclick="startGame()">▶ Start Game</button>
+    </div>
+
+  </div>
+
+  <!-- GAME SCREEN -->
+  <div id="gameScreen">
+    <div class="game-hud">
+      <div class="hud-player">Playing: <strong id="hudName">—</strong></div>
+      <div>
+        <div class="hud-score"><span>Score: </span><span id="hudScore">0</span></div>
+      </div>
+      <div style="font-family:'Syne',sans-serif;font-size:1.4rem;font-weight:700;" id="hudTimer">2:00</div>
+    </div>
+
+    <div class="lifebar-wrap">
+      <div class="lifebar-labels">
+        <span>❤️ Phonatory apparatus health</span>
+        <span id="lifePercent">100%</span>
+      </div>
+      <div class="lifebar-track">
+        <div class="lifebar-fill" id="lifeBar" style="width:100%"></div>
+      </div>
+    </div>
+
+    <div class="prompt-box">
+      <div class="prompt-label">Current Diagnosis</div>
+      <div class="prompt-text" id="promptText">Loading...</div>
+      <div class="prompt-sub" id="promptSub"></div>
+    </div>
+
+    <div class="progress-info">
+      <span id="progressText">0 / 0 treatments assigned</span>
+      <span style="color:var(--text3)">Drag the correct card to the condition</span>
+    </div>
+
+    <div class="slots-area" id="slotsArea"></div>
+
+    <div class="cards-area">
+      <div class="cards-label">🃏 Available treatments & remedies</div>
+      <div class="cards-grid" id="cardsGrid"></div>
+    </div>
+  </div>
+
+  <!-- RESULTS SCREEN -->
+  <div id="resultsScreen">
+    <div class="results-card">
+      <div class="results-emoji" id="resultsEmoji">🏆</div>
+      <div class="results-title" id="resultsTitle">Game over</div>
+      <div class="results-rank" id="resultsRank"></div>
+      <div class="score-display" id="resultsScore">0</div>
+      <div class="score-sub">total points</div>
+
+      <div class="results-breakdown">
+        <div class="breakdown-item">
+          <div class="bi-label">⚕️ Correct treatments</div>
+          <div class="bi-val" id="bCorrect">—</div>
+        </div>
+        <div class="breakdown-item">
+          <div class="bi-label">❌ Mistakes made</div>
+          <div class="bi-val" id="bErrors">—</div>
+        </div>
+        <div class="breakdown-item">
+          <div class="bi-label">⏱ Time remaining</div>
+          <div class="bi-val" id="bTime">—</div>
+        </div>
+        <div class="breakdown-item">
+          <div class="bi-label">⏩ Time bonus</div>
+          <div class="bi-val" id="bBonus">—</div>
+        </div>
+      </div>
+
+      <div class="results-name-row">
+        <input type="text" id="saveName" placeholder="Your name to save score..." maxlength="24">
+        <button class="save-btn" onclick="saveScore()">💾 Save</button>
+        <div class="saved-msg" id="savedMsg"></div>
+      </div>
+
+      <div class="leaderboard" id="leaderboard"></div>
+
+      <br>
+      <button class="play-again-btn" onclick="backToMenu()">🔄 Play again</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+const DISEASES = [
+  { id:'dysphonia', name:'Dysphonia', emoji:'😤', symptom:'Your voice sounds hoarse, strained and it is hard to project', part:'Vocal cords', treatment:'48h vocal rest + constant hydration', category:'trat' },
+  { id:'laryngitis', name:'Acute Laryngitis', emoji:'🔥', symptom:'Your larynx is inflamed: very weak voice or total loss of speech', part:'Larynx', treatment:'Anti-inflammatories (ibuprofen) + salt steam inhalations', category:'trat' },
+  { id:'nodules', name:'Vocal Nodules', emoji:'⚙️', symptom:'Nodules on your cords: breathy voice and fatigue when singing', part:'Vocal cords', treatment:'Speech therapy + corrected vocal technique', category:'trat' },
+  { id:'reflux', name:'Laryngopharyngeal Reflux', emoji:'🔄', symptom:'Gastric acid irritates your throat: constant throat-clearing and burning', part:'Pharynx-Larynx', treatment:'Proton pump inhibitors (omeprazole) + spicy-free diet', category:'trat' },
+  { id:'paralysis', name:'Vocal Cord Paralysis', emoji:'😶', symptom:'One vocal cord does not move: very breathy voice and swallowing difficulty', part:'Vocal cords', treatment:'Medialization surgery or vocal cord injection', category:'trat' },
+  { id:'papilloma', name:'Laryngeal Papillomatosis', emoji:'🦠', symptom:'HPV warts in the larynx: progressive hoarseness and respiratory stridor', part:'Larynx', treatment:'Laser surgery + periodic antivirals (cidofovir)', category:'trat' },
+  { id:'cancer', name:'Laryngeal Cancer', emoji:'⚠️', symptom:'Persistent hoarseness 3+ weeks, difficulty swallowing and weight loss', part:'Larynx', treatment:'Radiotherapy and/or oncological surgery depending on stage', category:'trat' },
+  { id:'cough', name:'Chronic Phonotraumatic Cough', emoji:'💥', symptom:'Repeated compulsive coughing that constantly traumatizes the vocal cords', part:'Vocal cords', treatment:'Cough suppression technique + corticosteroids if inflamed', category:'trat' },
+];
+
+const CARE = [
+  { title:'Vocal hydration', desc:'Drink 2L of water a day. Moisture keeps the cords flexible and healthy.' },
+  { title:'Daily vocal rest', desc:'Take 15-min silence breaks. Avoid shouting or forced whispering.' },
+  { title:'Avoid irritants', desc:'Do not smoke; reduce alcohol and caffeine that dry out the mucous membranes.' },
+  { title:'Breathing technique', desc:'Speaking from the diaphragm reduces pressure on the vocal cords.' },
+  { title:'Humidify your space', desc:'Use a humidifier in dry environments, especially in cold climates.' },
+  { title:'Vocal warm-up', desc:'Glissandos and humming before speaking or singing in public.' },
+  { title:'Protect from infections', desc:'Frequent handwashing; annual flu vaccination to prevent laryngitis.' },
+  { title:'Correct posture', desc:'Keep the neck straight and shoulders relaxed when speaking or singing.' },
+];
+
+const TIME_OPTS = [
+  { mins:1, pts:3 }, { mins:2, pts:2 }, { mins:3, pts:1 }, { mins:4, pts:0.75 }, { mins:5, pts:0.5 }
+];
+
+const RANKS = [
+  { max:50,   emoji:'💀', title:'Diagnosed with acute ignorance', rank:'Rank: Conscious dental plaque' },
+  { max:150,  emoji:'🤧', title:'The phonatory apparatus weeps for you', rank:'Rank: Voluntary hoarseness' },
+  { max:300,  emoji:'😬', title:'Doctor in training (very early stage)', rank:'Rank: First-aid apprentice' },
+  { max:500,  emoji:'🩺', title:'Good diagnosis! You are improving', rank:'Rank: Phonology Resident' },
+  { max:750,  emoji:'⭐', title:'Excellent clinical work!', rank:'Rank: Phoniatrics Specialist' },
+  { max:9999, emoji:'🏆', title:'Supreme VoiceDoc! You master phonology', rank:'Rank: Head of Phonology Department' },
+];
+
+let selectedTime = 2;
+let gameActive = false;
+let timerInterval = null;
+let timeLeft = 0;
+let score = 0;
+let errors = 0;
+let correctCount = 0;
+let lifePercent = 100;
+let currentDiseases = [];
+let resolvedSlots = new Set();
+let dragCard = null;
+
+function init() {
+  renderDiseasePanel();
+  renderCarePanel();
+  renderTreatPanel();
+  renderTimeOptions();
+  loadBestScore();
+}
+
+function renderDiseasePanel() {
+  const el = document.getElementById('diseases-list');
+  el.innerHTML = DISEASES.map(d => `
+    <div class="info-card">
+      <span class="tag disease">Disease</span>
+      <h4>${d.emoji} ${d.name}</h4>
+      <p>${d.symptom}</p>
+      <p style="margin-top:0.3rem;font-size:0.75rem;color:var(--teal)">Zone: ${d.part}</p>
+    </div>
+  `).join('');
+}
+
+function renderCarePanel() {
+  const el = document.getElementById('care-list');
+  el.innerHTML = CARE.map(c => `
+    <div class="info-card">
+      <span class="tag care">Prevention</span>
+      <h4>🛡️ ${c.title}</h4>
+      <p>${c.desc}</p>
+    </div>
+  `).join('');
+}
+
+function renderTreatPanel() {
+  const el = document.getElementById('treat-list');
+  el.innerHTML = DISEASES.map(d => `
+    <div class="info-card">
+      <span class="tag treat">Treatment</span>
+      <h4>💊 For ${d.name}</h4>
+      <p>${d.treatment}</p>
+    </div>
+  `).join('');
+}
+
+function renderTimeOptions() {
+  const el = document.getElementById('timeOptions');
+  el.innerHTML = TIME_OPTS.map(t => `
+    <div class="time-opt ${t.mins===2?'selected':''}" onclick="selectTime(${t.mins})" id="topt-${t.mins}">
+      <div class="mins">${t.mins}</div>
+      <div class="min-label">minute${t.mins>1?'s':''}</div>
+      <div class="pts-label">${t.pts} pt/sec remaining</div>
+    </div>
+  `).join('');
+}
+
+function selectTime(m) {
+  selectedTime = m;
+  document.querySelectorAll('.time-opt').forEach(e => e.classList.remove('selected'));
+  document.getElementById('topt-'+m).classList.add('selected');
+}
+
+function toggleTab(id) {
+  const panels = ['diseases','care','treat'];
+  panels.forEach(p => {
+    document.getElementById('panel-'+p).classList.remove('visible');
+    document.getElementById('tab-'+p).classList.remove('active');
+  });
+  const panel = document.getElementById('panel-'+id);
+  const tab = document.getElementById('tab-'+id);
+  if (!panel.classList.contains('visible') || true) {
+    panel.classList.add('visible');
+    tab.classList.add('active');
+  }
+}
+
+function loadBestScore() {
+  const name = document.getElementById('playerName').value.trim();
+  const lb = getLeaderboard();
+  const el = document.getElementById('bestScoreLabel');
+  if (lb.length > 0) {
+    el.innerHTML = `🏅 Best saved score: <span>${lb[0].score} pts — ${lb[0].name}</span>`;
+  } else {
+    el.textContent = '';
+  }
+}
+
+document.getElementById('playerName').addEventListener('input', loadBestScore);
+
+function startGame() {
+  const playerName = document.getElementById('playerName').value.trim() || 'Anonymous';
+  document.getElementById('hudName').textContent = playerName;
+  document.getElementById('saveName').value = playerName;
+
+  score = 0;
+  errors = 0;
+  correctCount = 0;
+  lifePercent = 100;
+  resolvedSlots = new Set();
+  timeLeft = selectedTime * 60;
+
+  document.getElementById('setupScreen').style.display = 'none';
+  document.getElementById('resultsScreen').style.display = 'none';
+  document.getElementById('gameScreen').style.display = 'block';
+
+  currentDiseases = shuffle([...DISEASES]).slice(0, 5);
+  renderSlots();
+  renderCards();
+  updateHUD();
+  updatePrompt();
+  updateLifeBar();
+
+  gameActive = true;
+  timerInterval = setInterval(tick, 1000);
+}
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function tick() {
+  if (!gameActive) return;
+  timeLeft--;
+  updateHUD();
+  if (timeLeft <= 0) {
+    endGame('time');
+  }
+}
+
+function updateHUD() {
+  const m = Math.floor(timeLeft / 60);
+  const s = timeLeft % 60;
+  document.getElementById('hudTimer').textContent = m + ':' + String(s).padStart(2,'0');
+  document.getElementById('hudScore').textContent = score;
+  const pct = resolvedSlots.size + '/' + currentDiseases.length;
+  document.getElementById('progressText').textContent = resolvedSlots.size + ' / ' + currentDiseases.length + ' treatments assigned';
+  document.getElementById('lifePercent').textContent = Math.round(lifePercent) + '%';
+}
+
+function updateLifeBar() {
+  const fill = document.getElementById('lifeBar');
+  fill.style.width = Math.max(0, lifePercent) + '%';
+  if (lifePercent > 60) fill.style.background = '#39d353';
+  else if (lifePercent > 30) fill.style.background = '#e3b341';
+  else fill.style.background = '#f85149';
+}
+
+function updatePrompt() {
+  const remaining = currentDiseases.filter(d => !resolvedSlots.has(d.id));
+  if (remaining.length === 0) { endGame('win'); return; }
+  const d = remaining[Math.floor(Math.random() * remaining.length)];
+  document.getElementById('promptText').textContent = '"' + d.symptom + '"';
+  document.getElementById('promptSub').textContent = '⚠ Active condition: ' + d.name + ' | Affected area: ' + d.part;
+}
+
+function renderSlots() {
+  const el = document.getElementById('slotsArea');
+  el.innerHTML = currentDiseases.map(d => `
+    <div class="slot" id="slot-${d.id}"
+      ondragover="dragOver(event,'${d.id}')"
+      ondragleave="dragLeave(event,'${d.id}')"
+      ondrop="drop(event,'${d.id}')">
+      <div class="slot-emoji">${d.emoji}</div>
+      <div class="slot-disease">Condition:</div>
+      <div class="slot-name">${d.name}</div>
+    </div>
+  `).join('');
+}
+
+function renderCards() {
+  const treatments = shuffle(currentDiseases.map(d => ({ id: d.id, text: d.treatment })));
+  const el = document.getElementById('cardsGrid');
+  el.innerHTML = treatments.map(t => `
+    <div class="card" id="card-${t.id}" draggable="true"
+      ondragstart="dragStart(event,'${t.id}')"
+      ondragend="dragEnd(event,'${t.id}')">
+      💊 ${t.text}
+    </div>
+  `).join('');
+  setupTouchDrag();
+}
+
+function dragStart(e, id) {
+  dragCard = id;
+  e.dataTransfer.setData('text/plain', id);
+  setTimeout(() => {
+    const c = document.getElementById('card-'+id);
+    if (c) c.classList.add('dragging');
+  }, 0);
+}
+
+function dragEnd(e, id) {
+  const c = document.getElementById('card-'+id);
+  if (c) c.classList.remove('dragging');
+}
+
+function dragOver(e, slotId) {
+  e.preventDefault();
+  if (!resolvedSlots.has(slotId)) {
+    document.getElementById('slot-'+slotId).classList.add('drag-over');
+  }
+}
+
+function dragLeave(e, slotId) {
+  document.getElementById('slot-'+slotId).classList.remove('drag-over');
+}
+
+function drop(e, slotId) {
+  e.preventDefault();
+  document.getElementById('slot-'+slotId).classList.remove('drag-over');
+  const cardId = e.dataTransfer.getData('text/plain') || dragCard;
+  if (!cardId || resolvedSlots.has(slotId)) return;
+  evalDrop(cardId, slotId);
+}
+
+function evalDrop(cardId, slotId) {
+  const slot = document.getElementById('slot-'+slotId);
+  if (cardId === slotId) {
+    resolvedSlots.add(slotId);
+    slot.classList.add('correct');
+    slot.innerHTML += '<div class="slot-check">✓</div>';
+    const card = document.getElementById('card-'+cardId);
+    if (card) card.remove();
+    const pts = 100;
+    score += pts;
+    correctCount++;
+    showToast('✅ Correct! +' + pts + ' pts', 'success');
+    updateHUD();
+    updatePrompt();
+    if (resolvedSlots.size === currentDiseases.length) { endGame('win'); return; }
+  } else {
+    slot.classList.add('wrong-flash');
+    setTimeout(() => slot.classList.remove('wrong-flash'), 600);
+    const card = document.getElementById('card-'+cardId);
+    if (card) { card.classList.add('return-flash'); setTimeout(() => card.classList.remove('return-flash'), 400); }
+    errors++;
+    lifePercent = Math.max(0, lifePercent - 5);
+    score = Math.max(0, score - 10);
+    showToast('❌ Wrong! −5% health', 'error');
+    updateLifeBar();
+    updateHUD();
+    if (lifePercent <= 0) { endGame('death'); }
+  }
+}
+
+function endGame(reason) {
+  if (!gameActive) return;
+  gameActive = false;
+  clearInterval(timerInterval);
+
+  const ptsPerSec = TIME_OPTS.find(t => t.mins === selectedTime)?.pts || 1;
+  const timeBonus = Math.round(timeLeft * ptsPerSec);
+  score += timeBonus;
+
+  document.getElementById('gameScreen').style.display = 'none';
+  document.getElementById('resultsScreen').style.display = 'block';
+
+  let emoji, title;
+  if (reason === 'win') { emoji = '🏆'; title = 'Phonatory apparatus cured!'; }
+  else if (reason === 'death') { emoji = '💀'; title = 'The phonatory apparatus has died'; }
+  else { emoji = '⏰'; title = 'Time is up!'; }
+
+  const rank = RANKS.find(r => score <= r.max) || RANKS[RANKS.length-1];
+
+  document.getElementById('resultsEmoji').textContent = emoji;
+  document.getElementById('resultsTitle').textContent = title;
+  document.getElementById('resultsRank').textContent = rank.emoji + ' ' + rank.rank;
+  document.getElementById('resultsScore').textContent = score;
+  document.getElementById('bCorrect').textContent = correctCount + ' / ' + currentDiseases.length;
+  document.getElementById('bErrors').textContent = errors;
+  const m = Math.floor(timeLeft/60), s = timeLeft%60;
+  document.getElementById('bTime').textContent = m+':'+String(s).padStart(2,'0');
+  document.getElementById('bBonus').textContent = '+' + timeBonus + ' pts';
+  document.getElementById('savedMsg').textContent = '';
+
+  renderLeaderboard();
+}
+
+function getLeaderboard() {
+  try { return JSON.parse(localStorage.getItem('voicedoc_lb') || '[]'); } catch { return []; }
+}
+
+function saveScore() {
+  const name = document.getElementById('saveName').value.trim() || 'Anonymous';
+  const lb = getLeaderboard();
+  lb.push({ name, score, date: new Date().toLocaleDateString('en-US') });
+  lb.sort((a,b) => b.score - a.score);
+  const top = lb.slice(0, 8);
+  localStorage.setItem('voicedoc_lb', JSON.stringify(top));
+  document.getElementById('savedMsg').textContent = '✅ Score saved!';
+  renderLeaderboard();
+  loadBestScore();
+}
+
+function renderLeaderboard() {
+  const lb = getLeaderboard();
+  const el = document.getElementById('leaderboard');
+  if (lb.length === 0) { el.style.display='none'; return; }
+  el.style.display='block';
+  el.innerHTML = '<h4>🏅 Scoreboard</h4>' +
+    lb.map((e,i) => `<div class="lb-row"><div class="lb-pos">${i+1}</div><div class="lb-name">${e.name}</div><div class="lb-pts">${e.score} pts</div></div>`).join('');
+}
+
+function backToMenu() {
+  document.getElementById('resultsScreen').style.display = 'none';
+  document.getElementById('setupScreen').style.display = 'block';
+  loadBestScore();
+}
+
+let toastTimeout;
+function showToast(msg, type) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show ' + type;
+  clearTimeout(toastTimeout);
+  toastTimeout = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+/* TOUCH DRAG SUPPORT */
+function setupTouchDrag() {
+  let touchCard = null, touchClone = null;
+
+  document.querySelectorAll('.card').forEach(card => {
+    card.addEventListener('touchstart', (e) => {
+      touchCard = card.id.replace('card-','');
+      const clone = card.cloneNode(true);
+      clone.style.position = 'fixed';
+      clone.style.opacity = '0.85';
+      clone.style.zIndex = '9999';
+      clone.style.pointerEvents = 'none';
+      clone.style.width = card.offsetWidth + 'px';
+      document.body.appendChild(clone);
+      touchClone = clone;
+      card.classList.add('dragging');
+    }, {passive:true});
+
+    card.addEventListener('touchmove', (e) => {
+      if (!touchClone) return;
+      const t = e.touches[0];
+      touchClone.style.left = (t.clientX - touchClone.offsetWidth/2) + 'px';
+      touchClone.style.top = (t.clientY - touchClone.offsetHeight/2) + 'px';
+    }, {passive:true});
+
+    card.addEventListener('touchend', (e) => {
+      if (!touchClone || !touchCard) return;
+      const t = e.changedTouches[0];
+      touchClone.remove();
+      touchClone = null;
+      const origCard = document.getElementById('card-'+touchCard);
+      if (origCard) origCard.classList.remove('dragging');
+      const el = document.elementFromPoint(t.clientX, t.clientY);
+      const slot = el?.closest('.slot');
+      if (slot) {
+        const slotId = slot.id.replace('slot-','');
+        if (!resolvedSlots.has(slotId)) {
+          evalDrop(touchCard, slotId);
+        }
+      }
+      touchCard = null;
+    });
+  });
+}
+
+init();
+</script>
+</body>
+</html>
